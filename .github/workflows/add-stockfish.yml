@@ -1,0 +1,37 @@
+name: Add Stockfish 19 source
+
+on:
+  push:
+    paths:
+      - ".github/workflows/add-stockfish.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-stockfish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download official Stockfish 19 source
+        run: |
+          git clone --depth 1 --branch sf_19 https://github.com/official-stockfish/Stockfish.git /tmp/Stockfish
+          mkdir -p third_party
+          rm -rf third_party/Stockfish
+          cp -a /tmp/Stockfish third_party/Stockfish
+          rm -rf third_party/Stockfish/.git
+      - name: Commit Stockfish source into this repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add third_party/Stockfish
+          if git diff --cached --quiet; then
+            echo "Stockfish source is already present."
+          else
+            git commit -m "Add official Stockfish 19 source"
+            git push
+          fi
